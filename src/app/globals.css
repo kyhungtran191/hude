@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--app-font);
+  --color-background: var(--background); --color-surface: var(--surface); --color-sunken: var(--sunken);
+  --color-foreground: var(--foreground); --color-muted: var(--muted); --color-border: var(--border); --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary); --color-primary-hover: var(--primary-hover); --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent); --color-accent-hover: var(--accent-hover); --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft); --color-accent-ink: var(--accent-ink);
+  --color-success: var(--success); --color-danger: var(--danger); --color-danger-soft: var(--danger-soft);
+}
+
+/* Nền tối cho khách, quầy và sàn. Vàng của logo chỉ có một nghĩa: có việc đang chờ bạn. */
+:root {
+  color-scheme: dark;
+  --app-font: var(--font-archivo), "PingFang HK", "Microsoft JhengHei", "Noto Sans HK", "Noto Sans CJK HK", system-ui, sans-serif;
+  --background: #111110; --surface: #1c1b1a; --sunken: #2a2927; --foreground: #f6f2ea; --muted: #b0aaa1; --border: #302e2b; --border-strong: #4c4944;
+  --primary: #fff3dc; --primary-hover: #e8dcc5; --primary-foreground: #1b120b;
+  --accent: #f0b24a; --accent-hover: #e5a236; --accent-foreground: #1b120b; --accent-soft: #35280f; --accent-ink: #f5c068;
+  --success: #77cf97; --danger: #ff9a8c; --danger-soft: #3b1a16;
+}
+/* Nền sáng cho phần quản lý. Đặt ở gốc để thông báo và hộp thoại đổi theo. */
+:root:has([data-theme="light"]) {
+  color-scheme: light;
+  --background: #f5f5f4; --surface: #ffffff; --sunken: #ebebe9; --foreground: #1b120b; --muted: #655f59; --border: #e5e3e0; --border-strong: #cbc7c1;
+  --primary: #1b120b; --primary-hover: #38291d; --primary-foreground: #ffffff;
+  --accent-soft: #fdf1da; --accent-ink: #855000;
+  --success: #17693a; --danger: #b3261e; --danger-soft: #fdecea;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--background); color: var(--foreground); font-family: var(--app-font); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  button, a, summary, label:has(input[type="checkbox"], input[type="file"]) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  p, dd { text-wrap: pretty; }
+  :where(a, button, [role="button"], [tabindex]):focus-visible { outline: 3px solid var(--foreground); outline-offset: 2px; }
+  ::selection { background: var(--accent); color: var(--accent-foreground); }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-xl px-4 py-2 text-center text-[15px] leading-tight font-semibold transition-colors disabled:opacity-50; }
+  .btn-primary { @apply bg-primary text-primary-foreground hover:bg-primary-hover; }
+  .btn-accent { @apply bg-accent text-accent-foreground hover:bg-accent-hover; }
+  .btn-outline { @apply border border-border-strong bg-surface text-foreground hover:bg-sunken; }
+  .btn-danger { @apply bg-danger-soft text-danger hover:brightness-110; }
+  .iconbtn { @apply inline-grid size-11 shrink-0 place-items-center rounded-xl text-foreground transition-colors hover:bg-foreground/5 disabled:opacity-50; }
+  .chip { @apply inline-flex min-h-11 items-center gap-2 rounded-xl border border-border-strong bg-surface px-3.5 text-[15px] font-medium transition-colors hover:bg-sunken aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground; }
+  .link { @apply inline-flex min-h-11 items-center font-medium underline decoration-border-strong underline-offset-4 hover:decoration-foreground; }
+  .field { @apply w-full min-h-11 rounded-xl border border-border-strong bg-surface px-3.5 py-2 text-base text-foreground outline-hidden transition-colors placeholder:text-muted focus:border-foreground focus:ring-2 focus:ring-foreground/15 disabled:opacity-50; }
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .card { @apply rounded-2xl border border-border bg-surface; }
+  .popover { @apply fixed inset-auto m-0 gap-1 overflow-y-auto rounded-xl border border-border bg-surface p-1.5 text-foreground shadow-lg; max-width: calc(100vw - 16px); }
+  .popover:popover-open { display: grid; animation: pop .12s ease-out; }
+  .menuitem { @apply flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-[15px] hover:bg-foreground/5 focus-visible:bg-foreground/5 focus-visible:outline-offset-[-3px] disabled:opacity-50 aria-pressed:font-semibold aria-selected:font-semibold; }
+
+  dialog.sheet {
+    position: fixed; inset: auto 0 0 0; width: 100%; max-width: 36rem; max-height: 92dvh; margin: 0 auto; padding: 0; overflow: hidden; overscroll-behavior: contain;
+    background: var(--surface); color: var(--foreground); border-radius: 1.5rem 1.5rem 0 0;
+  }
+  dialog.sheet, dialog.drawer { box-shadow: 0 20px 50px rgb(0 0 0 / .35); }
+  dialog.sheet[open] { animation: rise .2s ease-out; }
+  dialog.sheet::backdrop { background: rgb(0 0 0 / .6); }
+  @media (min-width: 640px) {
+    dialog.sheet { inset: 0; margin: auto; width: min(32rem, calc(100vw - 3rem)); height: fit-content; border-radius: 1.5rem; }
+  }
+  dialog.drawer { position: fixed; inset: 0 auto 0 0; width: min(17.5rem, 86vw); max-height: none; height: 100dvh; margin: 0; padding: 0; background: var(--surface); color: var(--foreground); }
+  dialog.drawer[open] { animation: slide .2s ease-out; }
+  dialog.drawer::backdrop { background: rgb(0 0 0 / .5); }
+  input[type="number"] { appearance: textfield; }
+  .hg-move { transition: transform 1.4s cubic-bezier(.4, 0, .2, 1); }
+  .hg-drip { animation: drip 1.6s ease-in-out infinite; }
+}
+@keyframes rise { from { transform: translateY(24px); opacity: 0; } }
+@keyframes slide { from { transform: translateX(-24px); opacity: 0; } }
+@keyframes pop { from { transform: translateY(-4px); opacity: 0; } }
+@keyframes drip { 50% { opacity: .35; } }
+
+/* Thanh cuộn mảnh, chỉ hiện khi rê vào hoặc đang cuộn. */
+* { --scrollbar-thumb: transparent; }
+*:hover { --scrollbar-thumb: color-mix(in srgb, var(--foreground) 16%, transparent); }
+.is-scrolling { --scrollbar-thumb: color-mix(in srgb, var(--foreground) 28%, transparent); }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--foreground) 40%, transparent); }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  *:hover { scrollbar-color: color-mix(in srgb, var(--foreground) 18%, transparent) transparent; }
+}
+.scrollbar-clean { scrollbar-width: none; }
+.scrollbar-clean::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::backdrop { animation: none !important; transition: none !important; }
+}
+@media print {
+  :root, :root:has([data-theme]) { color-scheme: light; --background: #fff; --foreground: #000; }
+  .no-print { display: none !important; }
+}
